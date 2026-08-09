@@ -28,30 +28,78 @@ export function describeWeatherCode(code) {
   return WEATHER_CODES[code] ?? "Unknown conditions";
 }
 
-export async function fetchCurrentWeather(lat, lon, signal) {
+export async function fetchCurrentWeather(
+  lat,
+  lon,
+  signal
+) {
   const params = new URLSearchParams({
     latitude: lat,
     longitude: lon,
-    current: "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m",
+
+    current:
+      "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m",
+
+    hourly:
+      "temperature_2m,weather_code,precipitation_probability",
+
     timezone: "auto",
+
+    forecast_days: "2",
   });
 
-  const response = await fetch(`${BASE_URL}?${params.toString()}`, { signal });
+  const response = await fetch(
+    `${BASE_URL}?${params.toString()}`,
+    {
+      signal,
+    }
+  );
 
   if (!response.ok) {
-    throw new Error(`Weather request failed with status ${response.status}`);
+    throw new Error(
+      `Weather request failed with status ${response.status}`
+    );
   }
 
   const data = await response.json();
+
   const current = data.current;
 
   return {
     temperatureC: current.temperature_2m,
+
     humidity: current.relative_humidity_2m,
+
     windSpeed: current.wind_speed_10m,
-    conditions: describeWeatherCode(current.weather_code),
+
+    conditions: describeWeatherCode(
+      current.weather_code
+    ),
+
+    weatherCode: current.weather_code,
+
     observedAt: current.time,
+
+    timezone: data.timezone,
+
+    timezoneAbbreviation:
+      data.timezone_abbreviation,
+
+    hourly: {
+      time: data.hourly.time,
+
+      temperature:
+        data.hourly.temperature_2m,
+
+      weatherCode:
+        data.hourly.weather_code,
+
+      precipitationProbability:
+        data.hourly.precipitation_probability,
+    },
   };
 }
+
+
 
 
